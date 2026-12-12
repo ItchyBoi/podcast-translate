@@ -224,7 +224,12 @@ def revoice(entry, show, state):
     print(f"[revoice] {tag}: {len(segments)} segments, speakers {list(speakers)}")
     version = entry.get("version", 1) + 1
     mp3 = work / f"{tag}-de-v{version}.mp3"
-    tts.synthesize(segments, speakers, f"{show['title']}. Deutsche KI-Fassung. {entry['title']}.", mp3, work)
+    try:
+        tts.synthesize(segments, speakers, f"{show['title']}. Deutsche KI-Fassung. {entry['title']}.", mp3, work,
+                       require_gemini=config.TTS_ENGINE == "gemini")
+    except Exception as e:
+        print(f"::warning title=Re-voice skipped, episode unchanged::{str(e)[:400]}")
+        return
     publish(tag, [mp3], entry["title"])
     # new file name + new guid so podcast apps download the new audio instead of a cached copy
     entry["version"] = version

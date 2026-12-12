@@ -67,12 +67,14 @@ def _silence(path, ms):
                     "-t", f"{ms / 1000:.3f}", "-c:a", "pcm_s16le", str(path)], check=True)
 
 
-def synthesize(segments, speakers, intro: str, out_file: Path, work: Path):
+def synthesize(segments, speakers, intro: str, out_file: Path, work: Path, require_gemini=False):
     if config.TTS_ENGINE == "gemini":
         from . import tts_gemini
         try:
             return tts_gemini.synthesize(segments, speakers, intro, out_file, work)
         except tts_gemini.TTSUnavailable as e:
+            if require_gemini:
+                raise
             print(f"::warning title=Gemini voices unavailable, using free voices::{e}")
     return synthesize_edge(segments, speakers, intro, out_file, work)
 
