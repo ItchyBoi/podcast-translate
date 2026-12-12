@@ -82,19 +82,100 @@
   ],
   "published": [
     {
-      "guid": "e88cd8e5-0f68-43a4-ac1b-11b085fb2f8a#v2",
+      "guid": "e88cd8e5-0f68-43a4-ac1b-11b085fb2f8a#v3",
+      "version": 3,
       "title": "Nu med rockerrenter",
-      "description": "KI-Qualitätscheck: Natürlichkeit 8.1/10, Verständlichkeit 8.9/10. Alle Abschnitte bestanden.\nTranskript: https://github.com/ItchyBoi/podcast-translate/releases/download/ep-01cb2d1687/ep-01cb2d1687-de.txt",
+      "description": "KI-Qualitätscheck: Natürlichkeit 8.3/10, Verständlichkeit 9.2/10. Alle Abschnitte bestanden.\nTranskript: https://github.com/ItchyBoi/podcast-translate/releases/download/ep-01cb2d1687/ep-01cb2d1687-de.txt\nStimmen: Mads = de-DE-ConradNeural, Jakob = de-AT-JonasNeural, Gæst 1 = de-DE-KillianNeural",
       "pub_ts": 1796983053,
-      "audio_url": "https://github.com/ItchyBoi/podcast-translate/releases/download/ep-01cb2d1687/ep-01cb2d1687-de-v2.mp3",
-      "bytes": 26570335,
-      "seconds": 3321,
+      "audio_url": "https://github.com/ItchyBoi/podcast-translate/releases/download/ep-01cb2d1687/ep-01cb2d1687-de-v3.mp3",
+      "bytes": 26215696,
+      "seconds": 3276,
       "image": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/43151710/43151710-1741004891862-e9403bf345136.jpg",
-      "quality": [],
-      "version": 2,
-      "revoiced": 1797078854,
+      "quality": [
+        {
+          "chunk": 1,
+          "natural": 8,
+          "clarity": 8,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 0
+        },
+        {
+          "chunk": 2,
+          "natural": 8,
+          "clarity": 9,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 87
+        },
+        {
+          "chunk": 3,
+          "natural": 9,
+          "clarity": 10,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 1,
+          "first_segment": 162
+        },
+        {
+          "chunk": 4,
+          "natural": 9,
+          "clarity": 10,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 1,
+          "first_segment": 233
+        },
+        {
+          "chunk": 5,
+          "natural": 8,
+          "clarity": 9,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 299
+        },
+        {
+          "chunk": 6,
+          "natural": 8,
+          "clarity": 9,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 393
+        },
+        {
+          "chunk": 7,
+          "natural": 8,
+          "clarity": 9,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 480
+        },
+        {
+          "chunk": 8,
+          "natural": 8,
+          "clarity": 9,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 564
+        },
+        {
+          "chunk": 9,
+          "natural": 9,
+          "clarity": 10,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 662
+        }
+      ],
       "title_de": "Jetzt mit Wucherzinsen",
-      "summary_de": "Ein freudiges Wiedersehen nach ein paar Wochen Podcast-Pause. Wir müssen natürlich herausfinden, ob Mads Love Actually gesehen hat, wie viele Kilometer er dieses Jahr gefahren ist und wie wenig Jakob auf der Uhr hat. Eine Art Strava Wrapped eben. Außerdem finden wir heraus, wie viele Træstammer Mads hätte verputzen können, um seine Kalorienbilanz auszugleichen. Vielen Dank an alle, die ihren Spotify Wrapped geteilt haben, in dem wir mit dabei sind. Wir sprechen darüber, dass das Klamphuggerræs zurück ist, über neues Material für Jakob drinnen wie draußen, was wir von Q36.5 und deren neuem Setup halten, ein bisschen über Patrick, der Führungen auslässt, und über vieles mehr in dieser Folge von Lang Distance."
+      "summary_de": "Ein freudiges Wiedersehen nach ein paar Wochen Podcast-Pause. Wir müssen natürlich herausfinden, ob Mads Love Actually gesehen hat, wie viele Kilometer er dieses Jahr gefahren ist und wie wenig Jakob gefahren ist. Eine Art Strava Wrapped. Wir finden auch heraus, wie viele Træstammer Mads hätte essen können, um bei der Kalorienbilanz bei null rauszukommen. Vielen Dank an alle, die ihren Spotify Wrapped geteilt haben, in dem wir dabei sind. Wir sprechen darüber, dass das Klamphuggerræs zurück ist, über neue Ausrüstung für Jakob für drinnen und draußen, was wir vom neuen Setup von Q36.5 halten, ein bisschen über Patrick, der Führungsarbeit auslässt, und noch viel mehr in dieser Folge von Lang Distance."
     }
   ],
   "show": {

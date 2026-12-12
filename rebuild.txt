@@ -1,2 +1,0 @@
-# Rebuild these episodes in place: new translation + audio (guid, "latest" or "all"). Removed after the run.
-latest
