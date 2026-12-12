@@ -49,6 +49,18 @@ jobs:
             python -m pipeline.main
           fi
 
+      - name: Keep transcripts for inspection
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: transcripts
+          path: |
+            work/*/transcript_da.json
+            work/*/translation.json
+            work/*/*-de.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Save feed and state
         if: always()
         run: |
