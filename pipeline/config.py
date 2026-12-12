@@ -9,14 +9,10 @@ APPLE_ID = os.environ.get("APPLE_ID", "1800486690")
 FEED_URL = os.environ.get("FEED_URL", "")
 
 # Gemini: first model in this list that the API key can use wins.
-GEMINI_MODELS = [
-    m.strip()
-    for m in os.environ.get(
-        "GEMINI_MODELS",
-        "gemini-3-flash,gemini-3-flash-preview,gemini-2.5-flash",
-    ).split(",")
-    if m.strip()
-]
+# Gemini: by default the newest Flash model the key can use is picked automatically.
+# GEMINI_MODEL forces one; the list below is only a last-resort fallback.
+GEMINI_MODELS_OVERRIDE = [m for m in [os.environ.get("GEMINI_MODEL", "").strip()] if m]
+GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3-flash", "gemini-3.5-flash-lite"]
 
 # Quality gate
 MIN_SCORE = int(os.environ.get("MIN_SCORE", "8"))       # out of 10
