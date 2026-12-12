@@ -10,6 +10,12 @@ def _hms(sec: int) -> str:
     return f"{sec // 3600:d}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
 
 
+def _title(e):
+    t = e.get("title_de") or e["title"]
+    # version number in the title, so you can see in the app which version you have
+    return t if e["guid"].startswith("preview") else f"{t} · v{e.get('version', 1)}"
+
+
 def _desc(e):
     parts = [e.get("summary_de", ""), e["description"], f"Originaltitel: {e['title']}" if e.get("title_de") else ""]
     return "\n\n".join(p for p in parts if p)
@@ -21,7 +27,7 @@ def write(show: dict, episodes: list[dict]):
     for e in sorted(episodes, key=lambda x: x["pub_ts"], reverse=True):
         pub = format_datetime(datetime.fromtimestamp(e["pub_ts"], timezone.utc))
         items.append(f"""    <item>
-      <title>{escape(e.get('title_de') or e['title'])}</title>
+      <title>{escape(_title(e))}</title>
       <description>{escape(_desc(e))}</description>
       <guid isPermaLink="false">{escape(e['guid'])}</guid>
       <pubDate>{pub}</pubDate>
