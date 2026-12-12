@@ -164,7 +164,7 @@ def _speak(lines, alias_voice, path: Path):
                 return
             kw = {"api_version": api} if api else {}
             r = gemini.client().interactions.create(
-                model=m, **kw,
+                model=m, **kw, timeout=config.GEMINI_TTS_TIMEOUT,
                 input=[{"type": "user_input", "content": content}],
                 response_format={"type": "audio"},
                 generation_config={"speech_config": _speech_config(lines, alias_voice)},
@@ -177,14 +177,14 @@ def _speak(lines, alias_voice, path: Path):
         except Exception as e:
             msg = str(e)
             transient_ = any(x in msg for x in ("429", "RESOURCE_EXHAUSTED", "500", "503", "UNAVAILABLE",
-                                                "DEADLINE", "timed out", "Timeout"))
+                                                "DEADLINE", "timed out", "Timeout", "timeout"))
             if not _locked and not transient_ and len(_tts_models) > 1:
                 print(f"[tts-gemini] {model} not usable: {msg[:300]}")
                 _failures.append(f"{model}: {msg[:160]}")
                 _tts_models.pop(0)
                 continue
             transient = any(x in msg for x in ("429", "RESOURCE_EXHAUSTED", "500", "503", "UNAVAILABLE",
-                                               "DEADLINE", "timed out", "Timeout"))
+                                               "DEADLINE", "timed out", "Timeout", "timeout"))
             if not transient or "limit: 0" in msg or "free_tier" in msg:
                 raise TTSUnavailable(msg[:500])
             tries += 1

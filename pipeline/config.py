@@ -50,6 +50,7 @@ TTS_ENGINE = os.environ.get("TTS_ENGINE", "gemini")
 GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-tts-preview", "gemini-3.1-flash-tts-preview",
                      "gemini-2.5-flash-preview-tts", "gemini-omni-flash-preview"]
 GEMINI_TTS_PARALLEL = int(os.environ.get("GEMINI_TTS_PARALLEL", "3"))
+GEMINI_TTS_TIMEOUT = float(os.environ.get("GEMINI_TTS_TIMEOUT", "240"))  # seconds per scene request
 GEMINI_HOST_VOICES = {"Mads": "Algenib", "Jakob": "Puck"}   # deep & gravelly vs. bright & upbeat: easy to tell apart
 GEMINI_HOST_STYLES = {
     "Mads": "ruhig, trocken und entspannt, eher tief und langsam, wie ein Profi-Radfahrer, der locker erzählt",
