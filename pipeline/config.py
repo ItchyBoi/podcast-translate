@@ -50,7 +50,7 @@ TTS_ENGINE = os.environ.get("TTS_ENGINE", "gemini")
 GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-tts-preview", "gemini-3.1-flash-tts-preview",
                      "gemini-2.5-flash-preview-tts", "gemini-omni-flash-preview"]
 GEMINI_TTS_PARALLEL = int(os.environ.get("GEMINI_TTS_PARALLEL", "3"))
-GEMINI_HOST_VOICES = {"Mads": "Algieba", "Jakob": "Puck"}   # smooth/calm vs. upbeat
+GEMINI_HOST_VOICES = {"Mads": "Algenib", "Jakob": "Puck"}   # deep & gravelly vs. bright & upbeat: easy to tell apart
 GEMINI_GUEST_MALE = ["Zubenelgenubi", "Sadachbia", "Umbriel", "Iapetus"]
 GEMINI_GUEST_FEMALE = ["Sulafat", "Leda", "Aoede", "Despina"]
 GEMINI_NARRATOR = "Kore"
