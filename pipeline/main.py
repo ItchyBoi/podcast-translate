@@ -251,6 +251,12 @@ def main():
     if not episodes:
         raise SystemExit("No episodes in source feed.")
 
+    samples = config.ROOT / "samples.txt"
+    if samples.exists():
+        from . import voice_samples
+        voice_samples.main(config.WORK_DIR / "samples")
+        samples.unlink()
+
     if REBUILD_FILE.exists():
         by_guid = {e["guid"]: e for e in episodes}
         for entry in _wanted(REBUILD_FILE, state):

@@ -51,6 +51,10 @@ GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-tts-preview", "ge
                      "gemini-2.5-flash-preview-tts", "gemini-omni-flash-preview"]
 GEMINI_TTS_PARALLEL = int(os.environ.get("GEMINI_TTS_PARALLEL", "3"))
 GEMINI_HOST_VOICES = {"Mads": "Algenib", "Jakob": "Puck"}   # deep & gravelly vs. bright & upbeat: easy to tell apart
+GEMINI_HOST_STYLES = {
+    "Mads": "ruhig, trocken und entspannt, eher tief und langsam, wie ein Profi-Radfahrer, der locker erzählt",
+    "Jakob": "schnell, energiegeladen und verschmitzt, lacht viel, wie ein witziger Moderator",
+}
 GEMINI_GUEST_MALE = ["Zubenelgenubi", "Sadachbia", "Umbriel", "Iapetus"]
 GEMINI_GUEST_FEMALE = ["Sulafat", "Leda", "Aoede", "Despina"]
 GEMINI_NARRATOR = "Kore"

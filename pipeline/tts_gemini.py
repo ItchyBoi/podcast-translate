@@ -18,6 +18,11 @@ from . import config, gemini
 STYLE = "locker und lebendig, wie ein entspanntes Gespräch unter Freunden in einem Podcast"
 
 
+# Per-speaker delivery, so the hosts also differ in how they talk, not only in timbre.
+STYLES = dict(config.GEMINI_HOST_STYLES)
+EXTRA_SPEECH_CONFIG: dict = {}   # e.g. {"mode": "conversational"} if the API supports it
+
+
 class TTSUnavailable(Exception):
     pass
 
@@ -118,7 +123,8 @@ def _speech_config(lines, alias_voice):
     used = list(dict.fromkeys(a for a, _ in lines))
     if len(used) == 1:
         return [{"voice": alias_voice[used[0]], "language": "de-DE"}]
-    return {"speakers": [{"speaker": a, "voice": alias_voice[a], "language": "de-DE"} for a in used]}
+    return {**EXTRA_SPEECH_CONFIG,
+            "speakers": [{"speaker": a, "voice": alias_voice[a], "language": "de-DE"} for a in used]}
 
 
 def _to_wav(data: bytes, mime: str, path: Path):
@@ -140,7 +146,7 @@ def _speak(lines, alias_voice, path: Path):
     multi = len({a for a, _ in lines}) > 1
     content = []
     for a, t in lines:
-        ann = {"type": "speech_metadata", "style": STYLE}
+        ann = {"type": "speech_metadata", "style": STYLES.get(a, STYLE)}
         if multi:
             ann["speaker"] = a
         content.append({"type": "text", "text": t, "annotations": [ann]})

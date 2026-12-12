@@ -5,7 +5,7 @@ on:
     - cron: "0 6 * * *"   # daily, 07:00 German winter time
   push:
     branches: [main]
-    paths: ["pipeline/**", ".github/workflows/**", "requirements.txt", "revoice.txt", "rebuild.txt"]
+    paths: ["pipeline/**", ".github/workflows/**", "requirements.txt", "revoice.txt", "rebuild.txt", "samples.txt"]
   workflow_dispatch:
     inputs:
       guid:
@@ -75,4 +75,5 @@ jobs:
           git add -A feed.xml state.json glossary.txt
           git add -A revoice.txt 2>/dev/null || true
           git add -A rebuild.txt 2>/dev/null || true
+          git add -A samples.txt 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "Update German feed" && git pull --rebase -X theirs origin main && git push)
