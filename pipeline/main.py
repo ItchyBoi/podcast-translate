@@ -261,6 +261,7 @@ def main():
 
     state = load_state()
     status.update(force=True, stage="starting")
+    status.start_heartbeat(hard_limit_min=config.GEMINI_TTS_TIME_BUDGET_MIN + 15)
     show, episodes = source.load()
     state["show"] = show
     if not episodes:

@@ -142,7 +142,14 @@ def _speech_config(lines, alias_voice):
             "speakers": [{"speaker": a, "voice": alias_voice[a], "language": "de-DE"} for a in used]}
 
 
-def _to_wav(data: bytes, mime: str, path: Path):
+def _to_wav(data: bytes, mime: str, final: Path):
+    """Write atomically, so a hard stop never leaves a broken file in the paid-audio cache."""
+    path = final.with_suffix(".part")
+    _write_wav(data, mime, path)
+    path.replace(final)
+
+
+def _write_wav(data: bytes, mime: str, path: Path):
     if data[:4] == b"RIFF":
         path.write_bytes(data)
         return

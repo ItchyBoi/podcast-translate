@@ -1,11 +1,14 @@
 """Live run status as a small JSON file on the "status" release, readable while a run is going:
 https://github.com/ItchyBoi/podcast-translate/releases/download/status/status.json"""
 import json
+import sys
+import traceback
 import os
 import subprocess
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import config
@@ -45,3 +48,32 @@ def _upload(body):
                            capture_output=True, timeout=60)
     except Exception as e:
         print(f"[status] upload failed: {e}")
+
+
+def _where() -> list[str]:
+    """Where each thread is right now (innermost pipeline/SDK lines), to find hangs."""
+    out = []
+    for tid, frame in sys._current_frames().items():
+        if tid == threading.get_ident():
+            continue
+        stack = [f"{Path(f.filename).name}:{f.lineno} {f.name}" for f in traceback.extract_stack(frame)]
+        out.append(" > ".join(stack[-4:]))
+    return out[:6]
+
+
+def start_heartbeat(hard_limit_min: float):
+    """Every 2 minutes: upload where the run is. After hard_limit_min: record it and exit hard,
+    so the workflow still saves paid audio and the feed instead of hanging until GitHub kills it."""
+    t0 = time.time()
+
+    def beat():
+        while True:
+            time.sleep(EVERY)
+            mins = (time.time() - t0) / 60
+            update(force=True, heartbeat_min=round(mins), where=_where())
+            if mins > hard_limit_min:
+                update(force=True, stage=f"stopped after {hard_limit_min:.0f} min (hung), continues next run")
+                print(f"::error title=Run hung, stopped::{' || '.join(_data.get('where', []))[:900]}", flush=True)
+                os._exit(3)
+
+    threading.Thread(target=beat, daemon=True).start()
