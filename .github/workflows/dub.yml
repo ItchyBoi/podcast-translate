@@ -2,7 +2,7 @@ name: German dub
 
 on:
   schedule:
-    - cron: "0 6 * * *"   # daily, 07:00 German winter time
+    - cron: "30 8 * * *"  # daily, 09:30 German winter time, after Google resets the daily voice limit (09:00)
   push:
     branches: [main]
     paths: ["pipeline/**", ".github/workflows/**", "requirements.txt", "revoice.txt", "rebuild.txt", "samples.txt", "preview.txt"]
