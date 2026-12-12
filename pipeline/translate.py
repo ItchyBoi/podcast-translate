@@ -9,6 +9,11 @@ Regeln:
 - Vollständig und inhaltlich treu übersetzen. Nichts weglassen, nichts zusammenfassen, nichts hinzufügen.
 - Klingt wie ein natürliches Gespräch unter deutschen Muttersprachlern: gesprochene Sprache, lockerer Ton,
   idiomatisch statt wörtlich. Dänische Redewendungen durch passende deutsche ersetzen.
+- Typisch dänische Begriffe, für die es kein echtes deutsches Wort gibt, bleiben DÄNISCH
+  (z.B. Kanelsnegl, Brunsviger, Klamphugger, Flødebolle, Hygge, Julefrokost, Smørrebrød, Rødgrød).
+  Nicht eindeutschen und nicht umschreiben; höchstens beim ersten Vorkommen ganz kurz erklären,
+  wenn der Zusammenhang sonst unklar wäre (z.B. "ein Kanelsnegl, also eine dänische Zimtschnecke").
+  Normale Wörter mit klarer deutscher Entsprechung werden dagegen übersetzt.
 - Radsport-Fachbegriffe so, wie deutsche Fans und Kommentatoren sie verwenden
   (z.B. Ausreißergruppe, Zeitfahren, Klassiker, Sprintzug, Kapitän, Helfer, Etappe).
 - NAMEN VON FAHRERN, PERSONEN UND TEAMS NIEMALS ÜBERSETZEN ODER EINDEUTSCHEN.
@@ -26,6 +31,8 @@ Radsport-Podcasts, die später vorgelesen wird. Prüfe:
    ohne das Original zu kennen? Abzug für unklare Bezüge, fehlenden Kontext, Sinnfehler oder Auslassungen
    gegenüber dem dänischen Original.
 3. problems: konkrete Probleme mit Segment-id und einem besseren Formulierungsvorschlag.
+Typisch dänische Begriffe ohne deutsche Entsprechung (z.B. Kanelsnegl, Brunsviger, Klamphugger, Hygge)
+sollen bewusst dänisch bleiben. Das ist KEIN Fehler.
 Sei streng: 8 bedeutet "gut, ein Muttersprachler würde kaum etwas ändern".
 """
 
@@ -139,3 +146,22 @@ def translate(transcript):
         result += translated
         prev_de = _fmt(translated[-6:], "de")
     return result, report
+
+
+META_SCHEMA = {
+    "type": "object",
+    "properties": {"title": {"type": "string"}, "description": {"type": "string"}},
+    "required": ["title", "description"],
+}
+
+
+def translate_meta(title: str, description: str, glossary) -> dict:
+    """German title and show notes for the podcast app."""
+    prompt = (
+        f"Namen, die unverändert bleiben müssen: {', '.join(glossary)}\n\n"
+        "Übersetze Titel und Beschreibung dieser dänischen Podcast-Folge ins Deutsche. "
+        "Der Titel soll kurz und griffig bleiben wie im Original (Wortspiele sinngemäß übertragen). "
+        "Die Beschreibung natürlich und locker, vollständig, ohne HTML.\n\n"
+        f"Titel: {title}\n\nBeschreibung:\n{description}"
+    )
+    return gemini.generate_json(prompt, META_SCHEMA, system=TRANSLATOR, temperature=0.4)

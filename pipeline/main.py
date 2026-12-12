@@ -83,7 +83,7 @@ def recover_from_release(ep, state):
         note = ""
     state["published"].append({
         "guid": ep["guid"], "title": ep["title"],
-        "description": f"{note}\nTranskript: {base + txt['name']}\n\n{_plain(ep['summary'])}",
+        "description": f"{note}\nTranskript: {base + txt['name']}",
         "pub_ts": int(calendar.timegm(ep["published_parsed"])) if ep["published_parsed"] else int(time.time()),
         "audio_url": base + mp3["name"], "bytes": mp3["size"], "seconds": int(mp3["size"] * 8 / 64000),
         "image": ep["image"], "quality": [],
@@ -121,7 +121,7 @@ def process(ep, show, state):
 
     urls = publish(tag, [mp3, txt], ep["title"])
     desc = (f"{quality_note(report)}\nTranskript: {urls[txt.name]}\n"
-            f"Stimmen: {', '.join(f'{k} = {v}' for k, v in voices.items())}\n\n{_plain(ep['summary'])}")
+            f"Stimmen: {', '.join(f'{k} = {v}' for k, v in voices.items())}")
     state["published"].append({
         "guid": ep["guid"], "title": ep["title"], "description": desc,
         "pub_ts": int(calendar.timegm(ep["published_parsed"])) if ep["published_parsed"] else int(time.time()),
@@ -130,6 +130,26 @@ def process(ep, show, state):
     })
     names.save_glossary(transcript["names"])
     print(f"[main] done: {urls[mp3.name]}")
+
+
+def add_german_meta(state, episodes):
+    """Translate title + show notes of every published episode that doesn't have them yet."""
+    by_guid = {e["guid"]: e for e in episodes}
+    glossary = names.load_glossary()
+    for entry in state["published"]:
+        if entry.get("title_de"):
+            continue
+        src = by_guid.get(entry["guid"].split("#v")[0])
+        if not src:
+            continue
+        try:
+            meta = translate.translate_meta(src["title"], _plain(src["summary"]), glossary)
+        except Exception as e:
+            print(f"::warning title=Title translation failed::{e}")
+            continue
+        entry["title_de"], entry["summary_de"] = meta["title"].strip(), meta["description"].strip()
+        entry["description"] = entry["description"].split("\n\n")[0]  # drop old Danish show notes
+        print(f"[meta] {src['title']} -> {entry['title_de']}")
 
 
 REVOICE_FILE = config.ROOT / "revoice.txt"
@@ -202,6 +222,7 @@ def main():
             state["seen"].append(ep["guid"])
         save_state(state)
 
+    add_german_meta(state, episodes)
     feed.write(show, state["published"])
     save_state(state)
 

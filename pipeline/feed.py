@@ -10,14 +10,19 @@ def _hms(sec: int) -> str:
     return f"{sec // 3600:d}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
 
 
+def _desc(e):
+    parts = [e.get("summary_de", ""), e["description"], f"Originaltitel: {e['title']}" if e.get("title_de") else ""]
+    return "\n\n".join(p for p in parts if p)
+
+
 def write(show: dict, episodes: list[dict]):
     now = format_datetime(datetime.now(timezone.utc))
     items = []
     for e in sorted(episodes, key=lambda x: x["pub_ts"], reverse=True):
         pub = format_datetime(datetime.fromtimestamp(e["pub_ts"], timezone.utc))
         items.append(f"""    <item>
-      <title>{escape(e['title'])}</title>
-      <description>{escape(e['description'])}</description>
+      <title>{escape(e.get('title_de') or e['title'])}</title>
+      <description>{escape(_desc(e))}</description>
       <guid isPermaLink="false">{escape(e['guid'])}</guid>
       <pubDate>{pub}</pubDate>
       <enclosure url="{escape(e['audio_url'])}" length="{e['bytes']}" type="audio/mpeg"/>
