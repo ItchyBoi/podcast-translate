@@ -61,8 +61,39 @@ def publish(tag: str, files: list[Path], title: str):
     return {f.name: f"https://github.com/{config.REPO}/releases/download/{tag}/{f.name}" for f in files}
 
 
+def _tag(ep):
+    return "ep-" + hashlib.sha1(ep["guid"].encode()).hexdigest()[:10]
+
+
+def recover_from_release(ep, state):
+    """If an earlier run published the episode but could not save the feed, reuse its release."""
+    tag = _tag(ep)
+    r = subprocess.run(["gh", "release", "view", tag, "--repo", config.REPO, "--json", "assets"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return False
+    assets = {a["name"]: a for a in json.loads(r.stdout)["assets"]}
+    mp3, txt = assets.get(f"{tag}-de.mp3"), assets.get(f"{tag}-de.txt")
+    if not mp3 or not txt:
+        return False
+    base = f"https://github.com/{config.REPO}/releases/download/{tag}/"
+    try:
+        note = source._get(base + txt["name"]).decode("utf-8").split("\n\n")[1]
+    except Exception:
+        note = ""
+    state["published"].append({
+        "guid": ep["guid"], "title": ep["title"],
+        "description": f"{note}\nTranskript: {base + txt['name']}\n\n{_plain(ep['summary'])}",
+        "pub_ts": int(calendar.timegm(ep["published_parsed"])) if ep["published_parsed"] else int(time.time()),
+        "audio_url": base + mp3["name"], "bytes": mp3["size"], "seconds": int(mp3["size"] * 8 / 64000),
+        "image": ep["image"], "quality": [],
+    })
+    print(f"[main] recovered {tag} from existing release")
+    return True
+
+
 def process(ep, show, state):
-    tag = "ep-" + hashlib.sha1(ep["guid"].encode()).hexdigest()[:10]
+    tag = _tag(ep)
     work = config.WORK_DIR / tag
     work.mkdir(parents=True, exist_ok=True)
     print(f"\n=== {ep['title']} ({tag}) ===")
@@ -125,7 +156,8 @@ def main():
     if not todo:
         print("No new episodes.")
     for ep in todo:
-        process(ep, show, state)
+        if args.guid or not recover_from_release(ep, state):
+            process(ep, show, state)
         if ep["guid"] not in state["seen"]:
             state["seen"].append(ep["guid"])
         save_state(state)
