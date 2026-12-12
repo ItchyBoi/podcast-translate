@@ -59,6 +59,12 @@ def scenes(segments, voices, max_words=450):
 
 
 def _models():
+    """(model, api_version) combinations to try, best first."""
+    names = _model_names()
+    return [(m, api) for m in names for api in ("v1beta", None)]
+
+
+def _model_names():
     listed = []
     try:
         listed = [m.name.removeprefix("models/") for m in gemini.client().models.list()]
@@ -106,8 +112,10 @@ def _speak(lines, alias_voice, path: Path):
     while True:
         model = _tts_models[0]
         try:
+            m, api = model
+            kw = {"api_version": api} if api else {}
             r = gemini.client().interactions.create(
-                model=model,
+                model=m, **kw,
                 input=[{"type": "user_input", "content": content}],
                 response_format={"type": "audio"},
                 generation_config={"speech_config": _speech_config(lines, alias_voice)},
@@ -119,7 +127,7 @@ def _speak(lines, alias_voice, path: Path):
         except Exception as e:
             msg = str(e)
             if ("404" in msg or "NOT_FOUND" in msg or "not supported" in msg) and len(_tts_models) > 1:
-                print(f"[tts-gemini] {model} not usable, trying {_tts_models[1]}")
+                print(f"::warning title=TTS {model} not usable::{msg[:400]}")
                 _tts_models.pop(0)
                 continue
             transient = any(x in msg for x in ("429", "RESOURCE_EXHAUSTED", "500", "503", "UNAVAILABLE",

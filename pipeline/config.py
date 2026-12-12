@@ -47,7 +47,8 @@ FEED_PUBLIC_URL = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/feed.xml"
 # Voice engine: "gemini" (natural dialogue, paid ~1-2 EUR/episode, needs billing on the Gemini key)
 # or "edge" (free Microsoft voices). If Gemini TTS isn't available, the run falls back to "edge".
 TTS_ENGINE = os.environ.get("TTS_ENGINE", "gemini")
-GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
+GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-tts-preview", "gemini-3.1-flash-tts-preview",
+                     "gemini-2.5-flash-preview-tts", "gemini-omni-flash-preview"]
 GEMINI_TTS_PARALLEL = int(os.environ.get("GEMINI_TTS_PARALLEL", "3"))
 GEMINI_HOST_VOICES = {"Mads": "Algieba", "Jakob": "Puck"}   # smooth/calm vs. upbeat
 GEMINI_GUEST_MALE = ["Zubenelgenubi", "Sadachbia", "Umbriel", "Iapetus"]
