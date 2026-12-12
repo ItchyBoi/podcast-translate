@@ -234,8 +234,12 @@ def revoice(entry, show, state):
         tts.synthesize(segments, speakers, f"{show['title']}. Deutsche KI-Fassung. {entry['title']}.", mp3, work,
                        require_gemini=config.TTS_ENGINE == "gemini")
     except Exception as e:
-        print(f"::warning title=Re-voice skipped, episode unchanged::{str(e)[:400]}")
-        return True  # don't retry automatically
+        from . import tts_gemini as g
+        st = g.stats
+        budget.add(state, voice_minutes=st["new_words"] / config.WORDS_PER_MINUTE)
+        print(f"::warning title=Re-voice paused, episode unchanged::{st['cached'] + st['new']} of {st['total']} "
+              f"scenes ready ({st['new']} new this run, cached for next run). Reason: {str(e)[:300]}")
+        return False  # keep the marker: the next run continues from the cached scenes
     publish(tag, [mp3], entry["title"])
     # new file name + new guid so podcast apps download the new audio instead of a cached copy
     entry["version"] = version

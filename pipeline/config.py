@@ -51,7 +51,10 @@ GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-tts-preview", "ge
                      "gemini-2.5-flash-preview-tts", "gemini-omni-flash-preview"]
 GEMINI_TTS_PARALLEL = int(os.environ.get("GEMINI_TTS_PARALLEL", "2"))
 GEMINI_TTS_MAX_RETRIES = int(os.environ.get("GEMINI_TTS_MAX_RETRIES", "2"))
-GEMINI_TTS_TIMEOUT = float(os.environ.get("GEMINI_TTS_TIMEOUT", "240"))  # seconds per scene request
+GEMINI_TTS_TIMEOUT = float(os.environ.get("GEMINI_TTS_TIMEOUT", "180"))  # seconds per scene request
+# Stop starting new voice scenes after this many minutes; paid scenes stay cached and the next run continues.
+GEMINI_TTS_TIME_BUDGET_MIN = float(os.environ.get("GEMINI_TTS_TIME_BUDGET_MIN", "50"))
+WORDS_PER_MINUTE = 150
 GEMINI_HOST_VOICES = {"Mads": "Algenib", "Jakob": "Puck"}   # deep & gravelly vs. bright & upbeat: easy to tell apart
 GEMINI_HOST_STYLES = {
     "Mads": "ruhig, trocken und entspannt, eher tief und langsam, wie ein Profi-Radfahrer, der locker erzählt",

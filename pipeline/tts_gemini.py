@@ -29,6 +29,14 @@ class TTSUnavailable(Exception):
 
 _failures: list[str] = []
 
+# Progress of the current episode, so a stopped run can say how far it got and what it cost.
+stats = {"total": 0, "cached": 0, "new": 0, "new_words": 0}
+_T0 = time.time()
+
+
+def _out_of_time() -> bool:
+    return time.time() - _T0 > config.GEMINI_TTS_TIME_BUDGET_MIN * 60
+
 
 def _lock():
     global _locked
@@ -152,6 +160,8 @@ def _speak(lines, alias_voice, path: Path):
         content.append({"type": "text", "text": t, "annotations": [ann]})
     delay, tries = 15, 0
     while True:
+        if _out_of_time():
+            raise TTSUnavailable(f"time budget of {config.GEMINI_TTS_TIME_BUDGET_MIN} min used up")
         model = _tts_models[0]
         try:
             m, api = model
@@ -173,6 +183,8 @@ def _speak(lines, alias_voice, path: Path):
             data = audio.data if isinstance(audio.data, bytes) else base64.b64decode(audio.data)
             _to_wav(data, getattr(audio, "mime_type", "") or "", path)
             _lock()
+            stats["new"] += 1
+            stats["new_words"] += sum(len(t.split()) for _, t in lines)
             return
         except Exception as e:
             msg = str(e)
@@ -232,12 +244,16 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
             old.unlink()
     parts = [[("Sprecherin", intro)]] + scenes(segments, voices)
     print(f"[tts-gemini] {len(parts)} scenes")
+    stats.update(total=len(parts), cached=0, new=0, new_words=0)
+    stats["cached"] = sum(1 for x in parts if cache_path(x, alias_voice).exists())
+    print(f"::notice title=Voice scenes::{len(parts)} scenes, {stats['cached']} already paid and cached")
 
     # first scene alone: fails fast if billing isn't enabled
     first = cache_path(parts[0], alias_voice)
     try:
         if not first.exists():
             _speak(parts[0], alias_voice, first)
+            print(f"[tts-gemini] scene 0 done after {time.time() - _T0:.0f}s")
     except TTSUnavailable:
         raise
     except Exception as e:
@@ -249,7 +265,7 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
             print(f"[tts-gemini] scene {i} from cache")
             return p
         _speak(parts[i], alias_voice, p)
-        print(f"[tts-gemini] scene {i}/{len(parts) - 1}")
+        print(f"[tts-gemini] scene {i}/{len(parts) - 1} done after {time.time() - _T0:.0f}s", flush=True)
         return p
 
     try:
