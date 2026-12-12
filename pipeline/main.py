@@ -135,4 +135,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException as e:
+        import os, traceback
+        if os.environ.get("GITHUB_ACTIONS") and not isinstance(e, KeyboardInterrupt):
+            tb = traceback.format_exc()[-3000:].replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+            print(f"::error title=Pipeline failed::{tb}")
+        raise
