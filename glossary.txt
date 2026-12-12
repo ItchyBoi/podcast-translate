@@ -1,0 +1,63 @@
+# Rider, team and person names that must never be translated.
+# One per line. The pipeline adds new names it hears automatically.
+Mads Pedersen
+Mads P
+Jakob Egholm
+Lang Distance
+Lidl-Trek
+Trek-Segafredo
+UAE Team Emirates
+Visma | Lease a Bike
+Soudal Quick-Step
+Red Bull-BORA-hansgrohe
+INEOS Grenadiers
+EF Education-EasyPost
+Decathlon AG2R La Mondiale
+Alpecin-Deceuninck
+Groupama-FDJ
+Movistar
+Bahrain Victorious
+Intermarché-Wanty
+Jayco AlUla
+Lotto
+Cofidis
+Arkéa-B&B Hotels
+Picnic PostNL
+Astana
+Israel-Premier Tech
+Tudor
+Uno-X Mobility
+Q36.5
+TotalEnergies
+Jonas Vingegaard
+Tadej Pogačar
+Remco Evenepoel
+Mathieu van der Poel
+Wout van Aert
+Jasper Philipsen
+Jonathan Milan
+Primož Roglič
+Tom Pidcock
+Biniam Girmay
+Filippo Ganna
+Juan Ayuso
+Isaac del Toro
+Mattias Skjelmose
+Magnus Cort
+Søren Kragh Andersen
+Kasper Asgreen
+Mikkel Bjerg
+Tobias Lund Andresen
+Michael Mørkøv
+Michael Valgren
+Andreas Kron
+Jakob Fuglsang
+Bjarne Riis
+Jasper Stuyven
+Toms Skujiņš
+Mathias Vacek
+Søren Wærenskjold
+Anders Halland Johannessen
+Edward Theuns
+Simone Consonni
+Tim Declercq
