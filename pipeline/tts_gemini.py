@@ -163,6 +163,27 @@ def _write_wav(data: bytes, mime: str, path: Path):
         w.writeframes(data)
 
 
+def _with_deadline(fn, seconds):
+    """Run fn but give up after `seconds` even if the connection hangs (the SDK timeout alone did not)."""
+    import threading
+    box = {}
+
+    def run():
+        try:
+            box["r"] = fn()
+        except Exception as e:
+            box["e"] = e
+
+    t = threading.Thread(target=run, daemon=True)  # daemon: a hung call never blocks the exit
+    t.start()
+    t.join(seconds)
+    if t.is_alive():
+        raise TimeoutError(f"Gemini voice request timed out after {seconds:.0f}s (hung connection)")
+    if "e" in box:
+        raise box["e"]
+    return box["r"]
+
+
 def _speak(lines, alias_voice, path: Path):
     """One scene via the Interactions API: every turn is its own text with a speaker annotation."""
     multi = len({a for a, _ in lines}) > 1
@@ -187,12 +208,12 @@ def _speak(lines, alias_voice, path: Path):
                 _lock()
                 return
             kw = {"api_version": api} if api else {}
-            r = gemini.client().interactions.create(
+            r = _with_deadline(lambda: gemini.client().interactions.create(
                 model=m, **kw, timeout=config.GEMINI_TTS_TIMEOUT,
                 input=[{"type": "user_input", "content": content}],
                 response_format={"type": "audio"},
                 generation_config={"speech_config": _speech_config(lines, alias_voice)},
-            )
+            ), config.GEMINI_TTS_TIMEOUT + 30)
             audio = r.output_audio
             data = audio.data if isinstance(audio.data, bytes) else base64.b64decode(audio.data)
             _to_wav(data, getattr(audio, "mime_type", "") or "", path)
