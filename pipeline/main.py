@@ -266,6 +266,8 @@ def main():
         voice_samples.main(config.WORK_DIR / "samples")
         samples.unlink()
 
+    if REBUILD_FILE.exists() or REVOICE_FILE.exists():
+        state.pop("preview", None)  # the full episode replaces the short test
     if REBUILD_FILE.exists():
         by_guid = {e["guid"]: e for e in episodes}
         for entry in _wanted(REBUILD_FILE, state):
