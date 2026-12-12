@@ -31,6 +31,13 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - name: Restore paid voice audio
+        uses: actions/cache/restore@v4
+        with:
+          path: tts-cache
+          key: tts-${{ github.run_id }}
+          restore-keys: tts-
+
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
@@ -54,6 +61,13 @@ jobs:
           else
             python -m pipeline.main
           fi
+
+      - name: Keep paid voice audio for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: tts-cache
+          key: tts-${{ github.run_id }}
 
       - name: Keep transcripts for inspection
         if: always()

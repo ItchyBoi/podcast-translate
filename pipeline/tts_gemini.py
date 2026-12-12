@@ -193,15 +193,26 @@ def _speak(lines, alias_voice, path: Path):
             if tries == 0:
                 print(f"::warning title=Gemini voice slowed down::{msg[:600]}")
             tries += 1
-            if tries > 6:
+            if tries > config.GEMINI_TTS_MAX_RETRIES:
+                print(f"::error title=Gemini voice gave up (no money wasted on endless retries)::{msg[:600]}")
                 raise TTSUnavailable(msg[:500])
-            print(f"[tts-gemini] retry in {delay}s: {msg[:150]}")
-            time.sleep(delay)
-            delay = min(delay * 2, 240)
+            print(f"[tts-gemini] retry {tries} in 30s: {msg[:150]}")
+            time.sleep(30)
 
 
 TRIM = ("silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,"
         "areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse")
+
+
+CACHE = config.ROOT / "tts-cache"   # kept between runs by actions/cache
+
+
+def cache_path(lines, alias_voice):
+    import hashlib, json
+    used = sorted({a for a, _ in lines})
+    key = json.dumps([lines, {a: alias_voice[a] for a in used}, {a: STYLES.get(a, STYLE) for a in used},
+                      EXTRA_SPEECH_CONFIG, _tts_models[0] if _tts_models else ""], ensure_ascii=False)
+    return CACHE / (hashlib.sha1(key.encode()).hexdigest() + ".wav")
 
 
 def synthesize(segments, speakers, intro, out_file: Path, work: Path):
@@ -215,28 +226,32 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
 
     d = work / "gtts"
     d.mkdir(parents=True, exist_ok=True)
-    for old in d.glob("*.wav"):
-        old.unlink()
+    CACHE.mkdir(parents=True, exist_ok=True)
     parts = [[("Sprecherin", intro)]] + scenes(segments, voices)
     print(f"[tts-gemini] {len(parts)} scenes")
 
     # first scene alone: fails fast if billing isn't enabled
+    first = cache_path(parts[0], alias_voice)
     try:
-        _speak(parts[0], alias_voice, d / "s0000.wav")
+        if not first.exists():
+            _speak(parts[0], alias_voice, first)
     except TTSUnavailable:
         raise
     except Exception as e:
         raise TTSUnavailable(str(e)[:500])
 
     def job(i):
-        p = d / f"s{i:04d}.wav"
+        p = cache_path(parts[i], alias_voice)
+        if p.exists() and p.stat().st_size > 1000:
+            print(f"[tts-gemini] scene {i} from cache")
+            return p
         _speak(parts[i], alias_voice, p)
         print(f"[tts-gemini] scene {i}/{len(parts) - 1}")
         return p
 
     try:
         with ThreadPoolExecutor(max_workers=config.GEMINI_TTS_PARALLEL) as ex:
-            files = [d / "s0000.wav"] + list(ex.map(job, range(1, len(parts))))
+            files = [first] + list(ex.map(job, range(1, len(parts))))
     except TTSUnavailable:
         raise
     except Exception as e:
