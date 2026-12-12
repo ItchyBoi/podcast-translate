@@ -24,9 +24,11 @@ def main():
     try:
         tts_gemini._speak(lines, voices, out)
         print(f"::notice title=Gemini voices OK::{tts_gemini._tts_models[0]}, {out.stat().st_size} bytes")
+        tts_gemini._locked = False  # the real run picks again
     except Exception as e:
         msg = str(e).replace("\n", " ")[:1500]
-        print(f"::warning title=Gemini voices check failed::{tts_gemini._tts_models[0]}: {msg}")
+        tried = " || ".join(tts_gemini._failures)[:3000]
+        print(f"::warning title=Gemini voices check failed::LAST {tts_gemini._tts_models[0]}: {msg} || TRIED {tried}")
 
 
 if __name__ == "__main__":

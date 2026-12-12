@@ -22,6 +22,16 @@ class TTSUnavailable(Exception):
     pass
 
 
+_failures: list[str] = []
+
+
+def _lock():
+    global _locked
+    if not _locked:
+        _locked = True
+        print(f"::notice title=Gemini voices working::{_tts_models[0]}")
+
+
 def assign_voices(speakers: dict[str, str]):
     """speaker name -> (alias used in the prompt, Gemini voice)."""
     out, n_guest = {}, 0
@@ -61,7 +71,7 @@ def scenes(segments, voices, max_words=450):
 def _models():
     """(model, api_version) combinations to try, best first."""
     names = _model_names()
-    return [(m, api) for m in names for api in ("v1beta", None)]
+    return [(m, api) for m in names for api in ("v1beta", None, "gc-v1beta")]
 
 
 def _model_names():
@@ -70,12 +80,38 @@ def _model_names():
         listed = [m.name.removeprefix("models/") for m in gemini.client().models.list()]
     except Exception:
         pass
-    found = [m for m in config.GEMINI_TTS_MODELS if not listed or m in listed]
-    extra = sorted((m for m in listed if "tts" in m and m not in found and "lite" not in m), reverse=True)
-    return found + extra + [m for m in config.GEMINI_TTS_MODELS if m not in found]
+    extra = sorted((m for m in listed if "tts" in m and m not in config.GEMINI_TTS_MODELS), reverse=True)
+    return list(config.GEMINI_TTS_MODELS) + extra
 
 
-_tts_models: list[str] = []
+_tts_models: list = []
+_locked = False  # set after the first successful scene: never switch voices mid-episode
+_gc_client = None
+
+
+def _speak_gc(model, lines, alias_voice):
+    """Classic generateContent TTS on the v1beta API."""
+    global _gc_client
+    import os
+    from google import genai
+    if _gc_client is None:
+        _gc_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
+                                  http_options=types.HttpOptions(api_version="v1beta"))
+    used = list(dict.fromkeys(a for a, _ in lines))
+    def vc(a):
+        return types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=alias_voice[a]))
+    if len(used) == 1:
+        sc = types.SpeechConfig(voice_config=vc(used[0]), language_code="de-DE")
+        text = "Lies locker und natürlich vor: " + " ".join(t for _, t in lines)
+    else:
+        sc = types.SpeechConfig(language_code="de-DE", multi_speaker_voice_config=types.MultiSpeakerVoiceConfig(
+            speaker_voice_configs=[types.SpeakerVoiceConfig(speaker=a, voice_config=vc(a)) for a in used]))
+        text = ("Lies dieses Podcast-Gespräch locker und lebendig vor, wie zwei Freunde:\n"
+                + "\n".join(f"{a}: {t}" for a, t in lines))
+    r = _gc_client.models.generate_content(model=model, contents=text, config=types.GenerateContentConfig(
+        response_modalities=["AUDIO"], speech_config=sc))
+    part = r.candidates[0].content.parts[0].inline_data
+    return part.data, part.mime_type
 
 
 def _speech_config(lines, alias_voice):
@@ -113,6 +149,13 @@ def _speak(lines, alias_voice, path: Path):
         model = _tts_models[0]
         try:
             m, api = model
+            if api == "gc-v1beta":
+                data, mime = _speak_gc(m, lines, alias_voice)
+                if isinstance(data, str):
+                    data = base64.b64decode(data)
+                _to_wav(data, mime or "", path)
+                _lock()
+                return
             kw = {"api_version": api} if api else {}
             r = gemini.client().interactions.create(
                 model=m, **kw,
@@ -123,11 +166,15 @@ def _speak(lines, alias_voice, path: Path):
             audio = r.output_audio
             data = audio.data if isinstance(audio.data, bytes) else base64.b64decode(audio.data)
             _to_wav(data, getattr(audio, "mime_type", "") or "", path)
+            _lock()
             return
         except Exception as e:
             msg = str(e)
-            if ("404" in msg or "NOT_FOUND" in msg or "not supported" in msg) and len(_tts_models) > 1:
-                print(f"::warning title=TTS {model} not usable::{msg[:400]}")
+            transient_ = any(x in msg for x in ("429", "RESOURCE_EXHAUSTED", "500", "503", "UNAVAILABLE",
+                                                "DEADLINE", "timed out", "Timeout"))
+            if not _locked and not transient_ and len(_tts_models) > 1:
+                print(f"[tts-gemini] {model} not usable: {msg[:300]}")
+                _failures.append(f"{model}: {msg[:160]}")
                 _tts_models.pop(0)
                 continue
             transient = any(x in msg for x in ("429", "RESOURCE_EXHAUSTED", "500", "503", "UNAVAILABLE",
