@@ -68,6 +68,16 @@ def _silence(path, ms):
 
 
 def synthesize(segments, speakers, intro: str, out_file: Path, work: Path):
+    if config.TTS_ENGINE == "gemini":
+        from . import tts_gemini
+        try:
+            return tts_gemini.synthesize(segments, speakers, intro, out_file, work)
+        except tts_gemini.TTSUnavailable as e:
+            print(f"::warning title=Gemini voices unavailable, using free voices::{e}")
+    return synthesize_edge(segments, speakers, intro, out_file, work)
+
+
+def synthesize_edge(segments, speakers, intro: str, out_file: Path, work: Path):
     voices = assign_voices(speakers)
     print(f"[tts] voices: {voices}")
     seg_dir = work / "tts"
