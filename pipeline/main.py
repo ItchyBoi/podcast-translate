@@ -14,7 +14,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import budget, config, feed, names, source, transcribe, translate, tts
+from . import budget, config, feed, names, source, status, transcribe, translate, tts
 
 MAX_PER_RUN = 1  # one hour of audio per run keeps us well inside free limits and the 6h job limit
 
@@ -237,6 +237,7 @@ def revoice(entry, show, state):
         from . import tts_gemini as g
         st = g.stats
         budget.add(state, voice_minutes=st["new_words"] / config.WORDS_PER_MINUTE)
+        status.update(force=True, stage="paused, continues next run", reason=str(e)[:300])
         print(f"::warning title=Re-voice paused, episode unchanged::{st['cached'] + st['new']} of {st['total']} "
               f"scenes ready ({st['new']} new this run, cached for next run). Reason: {str(e)[:300]}")
         return False  # keep the marker: the next run continues from the cached scenes
@@ -249,6 +250,7 @@ def revoice(entry, show, state):
     entry["seconds"] = tts.duration_seconds(mp3)
     entry["revoiced"] = int(time.time())
     budget.add(state, voice_minutes=entry["seconds"] / 60, full=True)
+    status.update(force=True, stage=f"done: v{version} published")
     return True
 
 
@@ -258,6 +260,7 @@ def main():
     args = ap.parse_args()
 
     state = load_state()
+    status.update(force=True, stage="starting")
     show, episodes = source.load()
     state["show"] = show
     if not episodes:
@@ -330,6 +333,7 @@ def main():
     items = state["published"] + ([state["preview"]] if state.get("preview") else [])
     feed.write({**show, "image": art}, [{**e, "image": art} for e in items])
     save_state(state)
+    status.update(force=True, run_finished=status._data["updated"])
 
 
 if __name__ == "__main__":

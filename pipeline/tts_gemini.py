@@ -13,7 +13,7 @@ from pathlib import Path
 
 from google.genai import types
 
-from . import config, gemini
+from . import config, gemini, status
 
 STYLE = "locker und lebendig, wie ein entspanntes Gespräch unter Freunden in einem Podcast"
 
@@ -32,6 +32,13 @@ _failures: list[str] = []
 # Progress of the current episode, so a stopped run can say how far it got and what it cost.
 stats = {"total": 0, "cached": 0, "new": 0, "new_words": 0}
 _T0 = time.time()
+
+
+def _report(force=False, **kw):
+    done = stats["cached"] + stats["new"]
+    status.update(force=force, voice_scenes_done=f"{done} of {stats['total']}", new_paid_scenes=stats["new"],
+                  est_eur_this_run=round(stats["new_words"] / config.WORDS_PER_MINUTE * config.EUR_PER_VOICE_MINUTE, 2),
+                  minutes_running=round((time.time() - _T0) / 60), **kw)
 
 
 def _out_of_time() -> bool:
@@ -204,6 +211,7 @@ def _speak(lines, alias_voice, path: Path):
                 raise TTSUnavailable("daily limit: " + msg[:400])
             if tries == 0:
                 print(f"::warning title=Gemini voice slowed down::{msg[:600]}")
+            _report(last_google_problem=msg[:200])
             tries += 1
             if tries > config.GEMINI_TTS_MAX_RETRIES:
                 print(f"::error title=Gemini voice gave up (no money wasted on endless retries)::{msg[:600]}")
@@ -247,6 +255,7 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
     stats.update(total=len(parts), cached=0, new=0, new_words=0)
     stats["cached"] = sum(1 for x in parts if cache_path(x, alias_voice).exists())
     print(f"::notice title=Voice scenes::{len(parts)} scenes, {stats['cached']} already paid and cached")
+    _report(force=True, stage="voicing")
 
     # first scene alone: fails fast if billing isn't enabled
     first = cache_path(parts[0], alias_voice)
@@ -266,6 +275,7 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
             return p
         _speak(parts[i], alias_voice, p)
         print(f"[tts-gemini] scene {i}/{len(parts) - 1} done after {time.time() - _T0:.0f}s", flush=True)
+        _report()
         return p
 
     try:
@@ -276,6 +286,7 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
     except Exception as e:
         raise TTSUnavailable(str(e)[:500])
 
+    _report(force=True, stage="joining audio")
     trimmed = []
     for p in files:
         t = p.with_name(p.stem + "_t.wav")
