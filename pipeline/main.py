@@ -251,6 +251,15 @@ def main():
     if not episodes:
         raise SystemExit("No episodes in source feed.")
 
+    preview_file = config.ROOT / "preview.txt"
+    if preview_file.exists():
+        from . import preview
+        vals = [l.strip() for l in preview_file.read_text().splitlines() if l.strip() and not l.startswith("#")]
+        minutes = float(vals[0]) if vals and vals[0].replace(".", "").isdigit() else 5
+        preview.run(state, show, episodes, minutes, config.WORK_DIR / "preview")
+        preview_file.unlink()
+        save_state(state)
+
     samples = config.ROOT / "samples.txt"
     if samples.exists():
         from . import voice_samples
@@ -293,7 +302,14 @@ def main():
         save_state(state)
 
     add_german_meta(state, episodes)
-    feed.write(show, state["published"])
+    from . import artwork
+    try:
+        art = artwork.ensure(show.get("image", ""))
+    except Exception as e:
+        print(f"::warning title=Artwork::{e}")
+        art = show.get("image", "")
+    items = state["published"] + ([state["preview"]] if state.get("preview") else [])
+    feed.write({**show, "image": art}, [{**e, "image": art} for e in items])
     save_state(state)
 
 
