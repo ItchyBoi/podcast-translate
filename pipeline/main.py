@@ -132,6 +132,37 @@ def process(ep, show, state):
     print(f"[main] done: {urls[mp3.name]}")
 
 
+REVOICE_FILE = config.ROOT / "revoice.txt"
+
+
+def revoice(entry, show, state):
+    """Re-make only the audio of a published episode from its German transcript (no AI calls)."""
+    tag = "ep-" + hashlib.sha1(entry["guid"].split("#v")[0].encode()).hexdigest()[:10]
+    work = config.WORK_DIR / tag
+    work.mkdir(parents=True, exist_ok=True)
+    base = f"https://github.com/{config.REPO}/releases/download/{tag}/"
+    blocks = source._get(base + f"{tag}-de.txt").decode("utf-8").split("\n\n")
+    segments, speakers = [], {}
+    for b in blocks[2:]:
+        spk, sep, text = b.partition(": ")
+        if not sep or not text.strip() or len(spk) > 30:
+            continue
+        speakers.setdefault(spk, "?")
+        segments.append({"speaker": spk, "de": text.strip()})
+    print(f"[revoice] {tag}: {len(segments)} segments, speakers {list(speakers)}")
+    version = entry.get("version", 1) + 1
+    mp3 = work / f"{tag}-de-v{version}.mp3"
+    tts.synthesize(segments, speakers, f"{show['title']}. Deutsche KI-Fassung. {entry['title']}.", mp3, work)
+    subprocess.run(["gh", "release", "upload", tag, str(mp3), "--clobber", "--repo", config.REPO], check=True)
+    # new file name + new guid so podcast apps download the new audio instead of a cached copy
+    entry["version"] = version
+    entry["audio_url"] = base + mp3.name
+    entry["guid"] = entry["guid"].split("#v")[0] + f"#v{version}"
+    entry["bytes"] = mp3.stat().st_size
+    entry["seconds"] = tts.duration_seconds(mp3)
+    entry["revoiced"] = int(time.time())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--guid")
@@ -142,6 +173,15 @@ def main():
     state["show"] = show
     if not episodes:
         raise SystemExit("No episodes in source feed.")
+
+    if REVOICE_FILE.exists():
+        wanted = {l.strip() for l in REVOICE_FILE.read_text().splitlines() if l.strip() and not l.startswith("#")}
+        for entry in state["published"]:
+            if "all" in wanted or entry["guid"].split("#v")[0] in wanted or ("latest" in wanted and entry is max(
+                    state["published"], key=lambda e: e["pub_ts"])):
+                revoice(entry, show, state)
+        REVOICE_FILE.unlink()
+        save_state(state)
 
     if args.guid:
         todo = [e for e in episodes if e["guid"] == args.guid]

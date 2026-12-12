@@ -22,14 +22,18 @@ MAX_REWRITES = int(os.environ.get("MAX_REWRITES", "2"))
 AUDIO_CHUNK_SECONDS = int(os.environ.get("AUDIO_CHUNK_SECONDS", "600"))
 TRANSLATE_CHUNK_WORDS = int(os.environ.get("TRANSLATE_CHUNK_WORDS", "1200"))
 
-# Voices (Microsoft neural voices via edge-tts)
+# Voices (Microsoft neural voices via edge-tts): (voice, speed, pitch).
+# The two hosts get clearly different voices AND pitches so they are easy to tell apart.
 HOST_VOICES = {
-    "Mads": "de-DE-FlorianMultilingualNeural",
-    "Jakob": "de-DE-ConradNeural",
+    "Mads": ("de-DE-ConradNeural", "+8%", "-6Hz"),           # deeper
+    "Jakob": ("de-AT-JonasNeural", "+10%", "+14Hz"),        # brighter, Austrian accent
 }
-GUEST_VOICES_MALE = ["de-DE-KillianNeural", "de-AT-JonasNeural", "de-CH-JanNeural"]
-GUEST_VOICES_FEMALE = ["de-DE-SeraphinaMultilingualNeural", "de-DE-KatjaNeural", "de-DE-AmalaNeural"]
-PAUSE_MS = 350
+GUEST_VOICES_MALE = [("de-DE-KillianNeural", "+8%", "+4Hz"), ("de-CH-JanNeural", "+8%", "+0Hz"),
+                     ("de-DE-FlorianMultilingualNeural", "+8%", "-2Hz")]
+GUEST_VOICES_FEMALE = [("de-DE-SeraphinaMultilingualNeural", "+8%", "+0Hz"), ("de-DE-KatjaNeural", "+8%", "+0Hz"),
+                       ("de-DE-AmalaNeural", "+8%", "+0Hz")]
+NARRATOR = ("de-DE-KatjaNeural", "+0%", "+0Hz")
+PAUSE_MS = 180  # gap between speakers after trimming the voices' own silence
 
 # Output / publishing
 STATE_FILE = ROOT / "state.json"
