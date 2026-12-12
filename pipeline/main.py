@@ -14,7 +14,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import config, feed, names, source, transcribe, translate, tts
+from . import budget, config, feed, names, source, transcribe, translate, tts
 
 MAX_PER_RUN = 1  # one hour of audio per run keeps us well inside free limits and the 6h job limit
 
@@ -120,6 +120,8 @@ def recover_from_release(ep, state):
 
 def process(ep, show, state, version=1):
     tag = _tag(ep)
+    if not budget.allow_full(state, translate=True):
+        return False
     work = config.WORK_DIR / tag
     work.mkdir(parents=True, exist_ok=True)
     print(f"\n=== {ep['title']} ({tag}) ===")
@@ -173,7 +175,9 @@ def process(ep, show, state, version=1):
         "image": ep["image"], "quality": report,
     })
     names.save_glossary(transcript["names"])
+    budget.add(state, voice_minutes=tts.duration_seconds(mp3) / 60, translate=True, full=True)
     print(f"[main] done: {urls[mp3.name]}")
+    return True
 
 
 def add_german_meta(state, episodes):
@@ -222,6 +226,8 @@ def revoice(entry, show, state):
         speakers.setdefault(spk, "?")
         segments.append({"speaker": spk, "de": text.strip()})
     print(f"[revoice] {tag}: {len(segments)} segments, speakers {list(speakers)}")
+    if not budget.allow_full(state, minutes_estimate=entry.get("seconds", 3600) / 60):
+        return False
     version = entry.get("version", 1) + 1
     mp3 = work / f"{tag}-de-v{version}.mp3"
     try:
@@ -229,7 +235,7 @@ def revoice(entry, show, state):
                        require_gemini=config.TTS_ENGINE == "gemini")
     except Exception as e:
         print(f"::warning title=Re-voice skipped, episode unchanged::{str(e)[:400]}")
-        return
+        return True  # don't retry automatically
     publish(tag, [mp3], entry["title"])
     # new file name + new guid so podcast apps download the new audio instead of a cached copy
     entry["version"] = version
@@ -238,6 +244,8 @@ def revoice(entry, show, state):
     entry["bytes"] = mp3.stat().st_size
     entry["seconds"] = tts.duration_seconds(mp3)
     entry["revoiced"] = int(time.time())
+    budget.add(state, voice_minutes=entry["seconds"] / 60, full=True)
+    return True
 
 
 def main():
@@ -270,16 +278,20 @@ def main():
         state.pop("preview", None)  # the full episode replaces the short test
     if REBUILD_FILE.exists():
         by_guid = {e["guid"]: e for e in episodes}
+        done = True
         for entry in _wanted(REBUILD_FILE, state):
             ep = by_guid.get(entry["guid"].split("#v")[0])
             if ep:
-                process(ep, show, state, version=entry.get("version", 1) + 1)
+                done = process(ep, show, state, version=entry.get("version", 1) + 1) and done
                 save_state(state)
-        REBUILD_FILE.unlink()
+        if done:
+            REBUILD_FILE.unlink()
     if REVOICE_FILE.exists():
+        done = True
         for entry in _wanted(REVOICE_FILE, state):
-            revoice(entry, show, state)
-        REVOICE_FILE.unlink()
+            done = revoice(entry, show, state) and done
+        if done:
+            REVOICE_FILE.unlink()
         save_state(state)
 
     if args.guid:
@@ -298,7 +310,8 @@ def main():
         if args.guid:
             process(ep, show, state, version=max(prev) + 1 if prev else 1)
         elif not recover_from_release(ep, state):
-            process(ep, show, state)
+            if not process(ep, show, state):
+                continue  # money guard: try again tomorrow
         if ep["guid"] not in state["seen"]:
             state["seen"].append(ep["guid"])
         save_state(state)

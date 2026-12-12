@@ -60,3 +60,9 @@ GEMINI_HOST_STYLES = {
 GEMINI_GUEST_MALE = ["Zubenelgenubi", "Sadachbia", "Umbriel", "Iapetus"]
 GEMINI_GUEST_FEMALE = ["Sulafat", "Leda", "Aoede", "Despina"]
 GEMINI_NARRATOR = "Kore"
+
+# Money guard (counted by the pipeline itself, per day in German time)
+MAX_FULL_VOICINGS_PER_DAY = int(os.environ.get("MAX_FULL_VOICINGS_PER_DAY", "1"))
+DAILY_BUDGET_EUR = float(os.environ.get("DAILY_BUDGET_EUR", "3"))
+EUR_PER_VOICE_MINUTE = 0.03   # conservative estimate for Gemini voices
+EUR_PER_FULL_TRANSLATION = 0.40  # transcription + translation + checks, conservative

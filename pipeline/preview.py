@@ -65,6 +65,8 @@ def run(state, show, episodes, minutes: float, work: Path):
     mp3 = work / f"preview-v{version}.mp3"
     voices = tts.synthesize(segments, transcript["speakers"], f"Test. {meta['title']}.", mp3, work,
                             require_gemini=config.TTS_ENGINE == "gemini")
+    from . import budget
+    budget.add(state, voice_minutes=tts.duration_seconds(mp3) / 60)
     verdict = judge_audio(mp3)
     print(f"::notice title=Preview audio check::{json.dumps(verdict, ensure_ascii=False)[:1500]}")
 
