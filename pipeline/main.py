@@ -58,6 +58,19 @@ def _assets(tag):
     return None if r.returncode else [a["name"] for a in json.loads(r.stdout)["assets"]]
 
 
+def _save_early(tag, path, title):
+    """Upload intermediate results right away, so a later failure doesn't lose them."""
+    try:
+        if _assets(tag) is None:
+            subprocess.run(["gh", "release", "create", tag, str(path), "--title", title[:120],
+                            "--notes", "German AI version (private)", "--repo", config.REPO], check=True)
+        else:
+            subprocess.run(["gh", "release", "upload", tag, str(path), "--clobber", "--repo", config.REPO],
+                           check=True)
+    except Exception as e:
+        print(f"::warning title=Could not save {path.name}::{e}")
+
+
 def publish(tag: str, files: list[Path], title: str):
     """Create the episode's release, or overwrite it in place (old audio versions are removed)."""
     existing = _assets(tag)
@@ -69,7 +82,7 @@ def publish(tag: str, files: list[Path], title: str):
                        check=True)
         keep = {f.name for f in files}
         for name in existing:
-            if name.endswith(".mp3") and name not in keep:
+            if (name.endswith(".mp3") or "-translation-v" in name) and name not in keep:
                 subprocess.run(["gh", "release", "delete-asset", tag, name, "--yes", "--repo", config.REPO])
     return {f.name: f"https://github.com/{config.REPO}/releases/download/{tag}/{f.name}" for f in files}
 
@@ -124,11 +137,22 @@ def process(ep, show, state, version=1):
     else:
         transcript = transcribe.transcribe(src, work, glossary)
         t_path.write_text(json.dumps(transcript, ensure_ascii=False, indent=1), encoding="utf-8")
+        _save_early(tag, t_path, ep["title"])
     print(f"[main] {len(transcript['segments'])} segments, speakers: {transcript['speakers']}")
 
-    segments, report = translate.translate(transcript)
-    (work / "translation.json").write_text(json.dumps({"segments": segments, "report": report},
-                                                      ensure_ascii=False, indent=1), encoding="utf-8")
+    tr_path = work / f"{tag}-translation-v{version}.json"
+    if not tr_path.exists() and tr_path.name in (_assets(tag) or []):
+        # an earlier attempt of this same version got this far: reuse its translation
+        tr_path.write_bytes(source._get(f"https://github.com/{config.REPO}/releases/download/{tag}/{tr_path.name}"))
+        print("[main] reusing translation from an earlier attempt")
+    if tr_path.exists():
+        saved = json.loads(tr_path.read_text(encoding="utf-8"))
+        segments, report = saved["segments"], saved["report"]
+    else:
+        segments, report = translate.translate(transcript)
+        tr_path.write_text(json.dumps({"segments": segments, "report": report}, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+        _save_early(tag, tr_path, ep["title"])
 
     mp3 = work / (f"{tag}-de.mp3" if version == 1 else f"{tag}-de-v{version}.mp3")
     txt = work / f"{tag}-de.txt"

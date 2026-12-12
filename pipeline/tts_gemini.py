@@ -3,6 +3,7 @@
 Gemini speaks up to two named speakers per request, so the conversation is cut into ~3 minute
 scenes that contain at most two speakers. Every speaker keeps one fixed voice for the whole episode.
 """
+import base64
 import io
 import subprocess
 import time
@@ -14,10 +15,7 @@ from google.genai import types
 
 from . import config, gemini
 
-STYLE = ("Lies das folgende Gespräch als lockeren, lebendigen deutschen Podcast vor. "
-         "Zwei gute Freunde reden entspannt miteinander: natürliches Sprechtempo, echte Betonung, "
-         "kleine Pausen, Lachen wo es passt. Namen von Radfahrern und Teams so aussprechen, wie es "
-         "deutsche Radsport-Kommentatoren tun. Hier ist das Gespräch:")
+STYLE = "locker und lebendig, wie ein entspanntes Gespräch unter Freunden in einem Podcast"
 
 
 class TTSUnavailable(Exception):
@@ -77,13 +75,8 @@ _tts_models: list[str] = []
 def _speech_config(lines, alias_voice):
     used = list(dict.fromkeys(a for a, _ in lines))
     if len(used) == 1:
-        return types.SpeechConfig(voice_config=types.VoiceConfig(
-            prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=alias_voice[used[0]])))
-    return types.SpeechConfig(multi_speaker_voice_config=types.MultiSpeakerVoiceConfig(
-        speaker_voice_configs=[
-            types.SpeakerVoiceConfig(speaker=a, voice_config=types.VoiceConfig(
-                prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=alias_voice[a])))
-            for a in used]))
+        return [{"voice": alias_voice[used[0]], "language": "de-DE"}]
+    return {"speakers": [{"speaker": a, "voice": alias_voice[a], "language": "de-DE"} for a in used]}
 
 
 def _to_wav(data: bytes, mime: str, path: Path):
@@ -101,17 +94,27 @@ def _to_wav(data: bytes, mime: str, path: Path):
 
 
 def _speak(lines, alias_voice, path: Path):
-    used = list(dict.fromkeys(a for a, _ in lines))
-    text = STYLE + "\n\n" + "\n".join(f"{a}: {t}" if len(used) > 1 else t for a, t in lines)
-    cfg = types.GenerateContentConfig(response_modalities=["AUDIO"],
-                                      speech_config=_speech_config(lines, alias_voice))
+    """One scene via the Interactions API: every turn is its own text with a speaker annotation."""
+    multi = len({a for a, _ in lines}) > 1
+    content = []
+    for a, t in lines:
+        ann = {"type": "speech_metadata", "style": STYLE}
+        if multi:
+            ann["speaker"] = a
+        content.append({"type": "text", "text": t, "annotations": [ann]})
     delay, tries = 15, 0
     while True:
         model = _tts_models[0]
         try:
-            r = gemini.client().models.generate_content(model=model, contents=text, config=cfg)
-            part = r.candidates[0].content.parts[0].inline_data
-            _to_wav(part.data, part.mime_type, path)
+            r = gemini.client().interactions.create(
+                model=model,
+                input=[{"type": "user_input", "content": content}],
+                response_format={"type": "audio"},
+                generation_config={"speech_config": _speech_config(lines, alias_voice)},
+            )
+            audio = r.output_audio
+            data = audio.data if isinstance(audio.data, bytes) else base64.b64decode(audio.data)
+            _to_wav(data, getattr(audio, "mime_type", "") or "", path)
             return
         except Exception as e:
             msg = str(e)
@@ -119,11 +122,13 @@ def _speak(lines, alias_voice, path: Path):
                 print(f"[tts-gemini] {model} not usable, trying {_tts_models[1]}")
                 _tts_models.pop(0)
                 continue
-            if "limit: 0" in msg or "free_tier" in msg or "PERMISSION_DENIED" in msg or "billing" in msg.lower():
-                raise TTSUnavailable(msg[:300])
+            transient = any(x in msg for x in ("429", "RESOURCE_EXHAUSTED", "500", "503", "UNAVAILABLE",
+                                               "DEADLINE", "timed out", "Timeout"))
+            if not transient or "limit: 0" in msg or "free_tier" in msg:
+                raise TTSUnavailable(msg[:500])
             tries += 1
             if tries > 6:
-                raise
+                raise TTSUnavailable(msg[:500])
             print(f"[tts-gemini] retry in {delay}s: {msg[:150]}")
             time.sleep(delay)
             delay = min(delay * 2, 240)
@@ -150,7 +155,12 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
     print(f"[tts-gemini] {len(parts)} scenes")
 
     # first scene alone: fails fast if billing isn't enabled
-    _speak(parts[0], alias_voice, d / "s0000.wav")
+    try:
+        _speak(parts[0], alias_voice, d / "s0000.wav")
+    except TTSUnavailable:
+        raise
+    except Exception as e:
+        raise TTSUnavailable(str(e)[:500])
 
     def job(i):
         p = d / f"s{i:04d}.wav"
@@ -158,8 +168,13 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
         print(f"[tts-gemini] scene {i}/{len(parts) - 1}")
         return p
 
-    with ThreadPoolExecutor(max_workers=config.GEMINI_TTS_PARALLEL) as ex:
-        files = [d / "s0000.wav"] + list(ex.map(job, range(1, len(parts))))
+    try:
+        with ThreadPoolExecutor(max_workers=config.GEMINI_TTS_PARALLEL) as ex:
+            files = [d / "s0000.wav"] + list(ex.map(job, range(1, len(parts))))
+    except TTSUnavailable:
+        raise
+    except Exception as e:
+        raise TTSUnavailable(str(e)[:500])
 
     trimmed = []
     for p in files:

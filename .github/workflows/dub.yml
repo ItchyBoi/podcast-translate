@@ -37,6 +37,12 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
+      - name: Check Gemini voices
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m pipeline.tts_check
+
       - name: Dub new episodes
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -56,7 +62,7 @@ jobs:
           name: transcripts
           path: |
             work/*/*-transcript-da.json
-            work/*/translation.json
+            work/*/*-translation-v*.json
             work/*/*-de.txt
           if-no-files-found: ignore
           retention-days: 14
