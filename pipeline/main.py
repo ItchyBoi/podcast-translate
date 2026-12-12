@@ -52,12 +52,25 @@ def write_transcript(path: Path, ep, segments, report):
     path.write_text("\n\n".join(lines), encoding="utf-8")
 
 
+def _assets(tag):
+    r = subprocess.run(["gh", "release", "view", tag, "--repo", config.REPO, "--json", "assets"],
+                       capture_output=True, text=True)
+    return None if r.returncode else [a["name"] for a in json.loads(r.stdout)["assets"]]
+
+
 def publish(tag: str, files: list[Path], title: str):
-    # a failed earlier run may have left a release behind
-    subprocess.run(["gh", "release", "delete", tag, "--yes", "--cleanup-tag", "--repo", config.REPO],
-                   capture_output=True)
-    subprocess.run(["gh", "release", "create", tag, *map(str, files), "--title", title[:120],
-                    "--notes", "German AI version (private)", "--repo", config.REPO], check=True)
+    """Create the episode's release, or overwrite it in place (old audio versions are removed)."""
+    existing = _assets(tag)
+    if existing is None:
+        subprocess.run(["gh", "release", "create", tag, *map(str, files), "--title", title[:120],
+                        "--notes", "German AI version (private)", "--repo", config.REPO], check=True)
+    else:
+        subprocess.run(["gh", "release", "upload", tag, *map(str, files), "--clobber", "--repo", config.REPO],
+                       check=True)
+        keep = {f.name for f in files}
+        for name in existing:
+            if name.endswith(".mp3") and name not in keep:
+                subprocess.run(["gh", "release", "delete-asset", tag, name, "--yes", "--repo", config.REPO])
     return {f.name: f"https://github.com/{config.REPO}/releases/download/{tag}/{f.name}" for f in files}
 
 
@@ -92,7 +105,7 @@ def recover_from_release(ep, state):
     return True
 
 
-def process(ep, show, state):
+def process(ep, show, state, version=1):
     tag = _tag(ep)
     work = config.WORK_DIR / tag
     work.mkdir(parents=True, exist_ok=True)
@@ -101,7 +114,11 @@ def process(ep, show, state):
     src = source.download(ep["audio"], work / "original.mp3")
     glossary = names.load_glossary()
 
-    t_path = work / "transcript_da.json"
+    t_path = work / f"{tag}-transcript-da.json"
+    if not t_path.exists() and f"{tag}-transcript-da.json" in (_assets(tag) or []):
+        # reuse the Danish transcript from an earlier run (saves time and quota)
+        t_path.write_bytes(source._get(f"https://github.com/{config.REPO}/releases/download/{tag}/{t_path.name}"))
+        print("[main] reusing earlier Danish transcript")
     if t_path.exists():
         transcript = json.loads(t_path.read_text(encoding="utf-8"))
     else:
@@ -113,17 +130,20 @@ def process(ep, show, state):
     (work / "translation.json").write_text(json.dumps({"segments": segments, "report": report},
                                                       ensure_ascii=False, indent=1), encoding="utf-8")
 
-    mp3 = work / f"{tag}-de.mp3"
+    mp3 = work / (f"{tag}-de.mp3" if version == 1 else f"{tag}-de-v{version}.mp3")
     txt = work / f"{tag}-de.txt"
     write_transcript(txt, ep, segments, report)
     intro = f"{show['title']}. Deutsche KI-Fassung. {ep['title']}."
     voices = tts.synthesize(segments, transcript["speakers"], intro, mp3, work)
 
-    urls = publish(tag, [mp3, txt], ep["title"])
+    urls = publish(tag, [mp3, txt, t_path], ep["title"])
     desc = (f"{quality_note(report)}\nTranskript: {urls[txt.name]}\n"
             f"Stimmen: {', '.join(f'{k} = {v}' for k, v in voices.items())}")
+    # replace this episode in the feed; a new guid per version makes podcast apps fetch the new audio
+    state["published"] = [p for p in state["published"] if p["guid"].split("#v")[0] != ep["guid"]]
     state["published"].append({
-        "guid": ep["guid"], "title": ep["title"], "description": desc,
+        "guid": ep["guid"] + (f"#v{version}" if version > 1 else ""), "version": version,
+        "title": ep["title"], "description": desc,
         "pub_ts": int(calendar.timegm(ep["published_parsed"])) if ep["published_parsed"] else int(time.time()),
         "audio_url": urls[mp3.name], "bytes": mp3.stat().st_size, "seconds": tts.duration_seconds(mp3),
         "image": ep["image"], "quality": report,
@@ -152,7 +172,15 @@ def add_german_meta(state, episodes):
         print(f"[meta] {src['title']} -> {entry['title_de']}")
 
 
-REVOICE_FILE = config.ROOT / "revoice.txt"
+REVOICE_FILE = config.ROOT / "revoice.txt"   # new audio only, from the German transcript
+REBUILD_FILE = config.ROOT / "rebuild.txt"   # new translation + audio (Danish transcript is reused)
+
+
+def _wanted(path, state):
+    wanted = {l.strip() for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")}
+    latest = max(state["published"], key=lambda e: e["pub_ts"]) if state["published"] else None
+    return [e for e in list(state["published"])
+            if "all" in wanted or e["guid"].split("#v")[0] in wanted or ("latest" in wanted and e is latest)]
 
 
 def revoice(entry, show, state):
@@ -173,7 +201,7 @@ def revoice(entry, show, state):
     version = entry.get("version", 1) + 1
     mp3 = work / f"{tag}-de-v{version}.mp3"
     tts.synthesize(segments, speakers, f"{show['title']}. Deutsche KI-Fassung. {entry['title']}.", mp3, work)
-    subprocess.run(["gh", "release", "upload", tag, str(mp3), "--clobber", "--repo", config.REPO], check=True)
+    publish(tag, [mp3], entry["title"])
     # new file name + new guid so podcast apps download the new audio instead of a cached copy
     entry["version"] = version
     entry["audio_url"] = base + mp3.name
@@ -194,18 +222,23 @@ def main():
     if not episodes:
         raise SystemExit("No episodes in source feed.")
 
+    if REBUILD_FILE.exists():
+        by_guid = {e["guid"]: e for e in episodes}
+        for entry in _wanted(REBUILD_FILE, state):
+            ep = by_guid.get(entry["guid"].split("#v")[0])
+            if ep:
+                process(ep, show, state, version=entry.get("version", 1) + 1)
+                save_state(state)
+        REBUILD_FILE.unlink()
     if REVOICE_FILE.exists():
-        wanted = {l.strip() for l in REVOICE_FILE.read_text().splitlines() if l.strip() and not l.startswith("#")}
-        for entry in state["published"]:
-            if "all" in wanted or entry["guid"].split("#v")[0] in wanted or ("latest" in wanted and entry is max(
-                    state["published"], key=lambda e: e["pub_ts"])):
-                revoice(entry, show, state)
+        for entry in _wanted(REVOICE_FILE, state):
+            revoice(entry, show, state)
         REVOICE_FILE.unlink()
         save_state(state)
 
     if args.guid:
         todo = [e for e in episodes if e["guid"] == args.guid]
-        state["published"] = [p for p in state["published"] if p["guid"] != args.guid]
+        prev = [p.get("version", 1) for p in state["published"] if p["guid"].split("#v")[0] == args.guid]
     elif not state["seen"]:
         # first run: only the latest episode, older ones are skipped for good
         todo = [episodes[0]]
@@ -216,7 +249,9 @@ def main():
     if not todo:
         print("No new episodes.")
     for ep in todo:
-        if args.guid or not recover_from_release(ep, state):
+        if args.guid:
+            process(ep, show, state, version=max(prev) + 1 if prev else 1)
+        elif not recover_from_release(ep, state):
             process(ep, show, state)
         if ep["guid"] not in state["seen"]:
             state["seen"].append(ep["guid"])
