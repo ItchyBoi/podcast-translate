@@ -184,5 +184,28 @@
     "author": "Mads Pedersen og Jakob Egholm",
     "image": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/43151710/43151710-1741004891862-e9403bf345136.jpg",
     "link": "https://podcasters.spotify.com/pod/show/lang-distance"
+  },
+  "preview": {
+    "guid": "preview#v1",
+    "version": 1,
+    "title": "TEST 1: Jetzt mit Wucherzinsen (erste 5 Min.)",
+    "description": "Hör-Check durch KI: Stimmen unterscheidbar 7/10, natürlich 6/10, Aussprache 6/10.\nKI-Qualitätscheck: Natürlichkeit 9.0/10, Verständlichkeit 10.0/10. Alle Abschnitte bestanden.\nStimmen: Mads = Gemini Algenib, Jakob = Gemini Puck, Gæst 1 = Gemini Zubenelgenubi\nTranskript: https://github.com/ItchyBoi/podcast-translate/releases/download/preview/preview-v1.txt\n\n- 00:00 Unpassender Test-Einspieler zu Beginn.\n- 01:05 Unnatürliche Wortwiederholung im Redefluss.\n- 01:48 Holprige Aussprache und Betonung von 'Brunsviger'.\n- 03:41 Leicht mechanischer Tonfall beim Wort 'instantly'.",
+    "pub_ts": 1797089407,
+    "audio_url": "https://github.com/ItchyBoi/podcast-translate/releases/download/preview/preview-v1.mp3",
+    "bytes": 1791834,
+    "seconds": 223,
+    "image": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/43151710/43151710-1741004891862-e9403bf345136.jpg",
+    "verdict": {
+      "distinct_voices": 7,
+      "natural_speech": 6,
+      "pronunciation": 6,
+      "speaker_count_heard": 3,
+      "problems": [
+        "00:00 Unpassender Test-Einspieler zu Beginn.",
+        "01:05 Unnatürliche Wortwiederholung im Redefluss.",
+        "01:48 Holprige Aussprache und Betonung von 'Brunsviger'.",
+        "03:41 Leicht mechanischer Tonfall beim Wort 'instantly'."
+      ]
+    }
   }
 }

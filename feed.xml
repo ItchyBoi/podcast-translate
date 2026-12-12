@@ -9,9 +9,27 @@
     <itunes:image href="https://raw.githubusercontent.com/ItchyBoi/podcast-translate/main/artwork.jpg"/>
     <itunes:explicit>true</itunes:explicit>
     <itunes:block>Yes</itunes:block>
-    <lastBuildDate>Sat, 12 Dec 2026 15:22:24 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 15:30:07 +0000</lastBuildDate>
     <item>
-      <title>Jetzt mit Wucherzinsen</title>
+      <title>TEST 1: Jetzt mit Wucherzinsen (erste 5 Min.)</title>
+      <description>Hör-Check durch KI: Stimmen unterscheidbar 7/10, natürlich 6/10, Aussprache 6/10.
+KI-Qualitätscheck: Natürlichkeit 9.0/10, Verständlichkeit 10.0/10. Alle Abschnitte bestanden.
+Stimmen: Mads = Gemini Algenib, Jakob = Gemini Puck, Gæst 1 = Gemini Zubenelgenubi
+Transkript: https://github.com/ItchyBoi/podcast-translate/releases/download/preview/preview-v1.txt
+
+- 00:00 Unpassender Test-Einspieler zu Beginn.
+- 01:05 Unnatürliche Wortwiederholung im Redefluss.
+- 01:48 Holprige Aussprache und Betonung von 'Brunsviger'.
+- 03:41 Leicht mechanischer Tonfall beim Wort 'instantly'.</description>
+      <guid isPermaLink="false">preview#v1</guid>
+      <pubDate>Sat, 12 Dec 2026 15:30:07 +0000</pubDate>
+      <enclosure url="https://github.com/ItchyBoi/podcast-translate/releases/download/preview/preview-v1.mp3" length="1791834" type="audio/mpeg"/>
+      <itunes:duration>0:03:43</itunes:duration>
+      <itunes:image href="https://raw.githubusercontent.com/ItchyBoi/podcast-translate/main/artwork.jpg"/>
+      <itunes:explicit>true</itunes:explicit>
+    </item>
+    <item>
+      <title>Jetzt mit Wucherzinsen · v5</title>
       <description>Ein freudiges Wiedersehen nach ein paar Wochen Podcast-Pause. Wir müssen natürlich herausfinden, ob Mads Love Actually gesehen hat, wie viele Kilometer er dieses Jahr gefahren ist und wie wenig Jakob gefahren ist. Eine Art Strava Wrapped. Wir finden auch heraus, wie viele Træstammer Mads hätte essen können, um bei der Kalorienbilanz bei null rauszukommen. Vielen Dank an alle, die ihren Spotify Wrapped geteilt haben, in dem wir dabei sind. Wir sprechen darüber, dass das Klamphuggerræs zurück ist, über neue Ausrüstung für Jakob für drinnen und draußen, was wir vom neuen Setup von Q36.5 halten, ein bisschen über Patrick, der Führungsarbeit auslässt, und noch viel mehr in dieser Folge von Lang Distance.
 
 KI-Qualitätscheck: Natürlichkeit 8.3/10, Verständlichkeit 9.2/10. Alle Abschnitte bestanden.
