@@ -187,6 +187,11 @@ def _speak(lines, alias_voice, path: Path):
                                                "DEADLINE", "timed out", "Timeout", "timeout"))
             if not transient or "limit: 0" in msg or "free_tier" in msg:
                 raise TTSUnavailable(msg[:500])
+            if "PerDay" in msg or "per day" in msg.lower() or "daily" in msg.lower():
+                print(f"::error title=Gemini voice DAILY limit reached::{msg[:600]}")
+                raise TTSUnavailable("daily limit: " + msg[:400])
+            if tries == 0:
+                print(f"::warning title=Gemini voice slowed down::{msg[:600]}")
             tries += 1
             if tries > 6:
                 raise TTSUnavailable(msg[:500])
