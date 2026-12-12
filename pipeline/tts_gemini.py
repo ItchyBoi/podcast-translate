@@ -227,6 +227,9 @@ def synthesize(segments, speakers, intro, out_file: Path, work: Path):
     d = work / "gtts"
     d.mkdir(parents=True, exist_ok=True)
     CACHE.mkdir(parents=True, exist_ok=True)
+    for old in CACHE.glob("*.wav"):  # keep the cache small: drop audio older than 10 days
+        if time.time() - old.stat().st_mtime > 10 * 86400:
+            old.unlink()
     parts = [[("Sprecherin", intro)]] + scenes(segments, voices)
     print(f"[tts-gemini] {len(parts)} scenes")
 
