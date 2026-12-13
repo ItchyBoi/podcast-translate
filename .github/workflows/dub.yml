@@ -3,6 +3,7 @@ name: German dub
 on:
   schedule:
     - cron: "37 8 * * *"   # daily, ~09:37 German winter time, after Google resets the daily voice limit (09:00)
+    - cron: "37 13 * * *"  # backup at ~14:37: GitHub sometimes drops scheduled runs; with nothing new it does nothing
   push:
     branches: [main]
     paths: ["pipeline/**", ".github/workflows/**", "requirements.txt", "revoice.txt", "rebuild.txt", "samples.txt", "preview.txt"]
