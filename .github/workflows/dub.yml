@@ -2,7 +2,8 @@ name: German dub
 
 on:
   schedule:
-    - cron: "30 8 * * *"  # daily, 09:30 German winter time, after Google resets the daily voice limit (09:00)
+    - cron: "37 8 * * *"   # daily, ~09:37 German winter time, after Google resets the daily voice limit (09:00)
+    - cron: "37 13 * * *"  # backup: GitHub sometimes drops scheduled runs; a run with nothing new costs nothing
   push:
     branches: [main]
     paths: ["pipeline/**", ".github/workflows/**", "requirements.txt", "revoice.txt", "rebuild.txt", "samples.txt", "preview.txt"]
@@ -43,12 +44,6 @@ jobs:
 
       - name: Install Python packages
         run: pip install -r requirements.txt
-
-      - name: Check Gemini voices
-        continue-on-error: true
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -m pipeline.tts_check
 
       - name: Dub new episodes
         timeout-minutes: 80   # step limit below the job limit, so paid audio is always saved afterwards
