@@ -82,14 +82,14 @@
   ],
   "published": [
     {
-      "guid": "e88cd8e5-0f68-43a4-ac1b-11b085fb2f8a#v5",
-      "version": 5,
+      "guid": "e88cd8e5-0f68-43a4-ac1b-11b085fb2f8a#v6",
+      "version": 6,
       "title": "Nu med rockerrenter",
       "description": "KI-Qualitätscheck: Natürlichkeit 8.3/10, Verständlichkeit 9.2/10. Alle Abschnitte bestanden.\nTranskript: https://github.com/ItchyBoi/podcast-translate/releases/download/ep-01cb2d1687/ep-01cb2d1687-de.txt\nStimmen: Mads = de-DE-ConradNeural, Jakob = de-AT-JonasNeural, Gæst 1 = de-DE-KillianNeural",
       "pub_ts": 1796983053,
-      "audio_url": "https://github.com/ItchyBoi/podcast-translate/releases/download/ep-01cb2d1687/ep-01cb2d1687-de-v5.mp3",
-      "bytes": 23783383,
-      "seconds": 2972,
+      "audio_url": "https://github.com/ItchyBoi/podcast-translate/releases/download/ep-01cb2d1687/ep-01cb2d1687-de-v6.mp3",
+      "bytes": 24244810,
+      "seconds": 3030,
       "image": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/43151710/43151710-1741004891862-e9403bf345136.jpg",
       "quality": [
         {
@@ -176,7 +176,7 @@
       ],
       "title_de": "Jetzt mit Wucherzinsen",
       "summary_de": "Ein freudiges Wiedersehen nach ein paar Wochen Podcast-Pause. Wir müssen natürlich herausfinden, ob Mads Love Actually gesehen hat, wie viele Kilometer er dieses Jahr gefahren ist und wie wenig Jakob gefahren ist. Eine Art Strava Wrapped. Wir finden auch heraus, wie viele Træstammer Mads hätte essen können, um bei der Kalorienbilanz bei null rauszukommen. Vielen Dank an alle, die ihren Spotify Wrapped geteilt haben, in dem wir dabei sind. Wir sprechen darüber, dass das Klamphuggerræs zurück ist, über neue Ausrüstung für Jakob für drinnen und draußen, was wir vom neuen Setup von Q36.5 halten, ein bisschen über Patrick, der Führungsarbeit auslässt, und noch viel mehr in dieser Folge von Lang Distance.",
-      "revoiced": 1797087760
+      "revoiced": 1797155352
     }
   ],
   "show": {
@@ -185,27 +185,10 @@
     "image": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/43151710/43151710-1741004891862-e9403bf345136.jpg",
     "link": "https://podcasters.spotify.com/pod/show/lang-distance"
   },
-  "preview": {
-    "guid": "preview#v1",
-    "version": 1,
-    "title": "TEST 1: Jetzt mit Wucherzinsen (erste 5 Min.)",
-    "description": "Hör-Check durch KI: Stimmen unterscheidbar 7/10, natürlich 6/10, Aussprache 6/10.\nKI-Qualitätscheck: Natürlichkeit 9.0/10, Verständlichkeit 10.0/10. Alle Abschnitte bestanden.\nStimmen: Mads = Gemini Algenib, Jakob = Gemini Puck, Gæst 1 = Gemini Zubenelgenubi\nTranskript: https://github.com/ItchyBoi/podcast-translate/releases/download/preview/preview-v1.txt\n\n- 00:00 Unpassender Test-Einspieler zu Beginn.\n- 01:05 Unnatürliche Wortwiederholung im Redefluss.\n- 01:48 Holprige Aussprache und Betonung von 'Brunsviger'.\n- 03:41 Leicht mechanischer Tonfall beim Wort 'instantly'.",
-    "pub_ts": 1797089407,
-    "audio_url": "https://github.com/ItchyBoi/podcast-translate/releases/download/preview/preview-v1.mp3",
-    "bytes": 1791834,
-    "seconds": 223,
-    "image": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/43151710/43151710-1741004891862-e9403bf345136.jpg",
-    "verdict": {
-      "distinct_voices": 7,
-      "natural_speech": 6,
-      "pronunciation": 6,
-      "speaker_count_heard": 3,
-      "problems": [
-        "00:00 Unpassender Test-Einspieler zu Beginn.",
-        "01:05 Unnatürliche Wortwiederholung im Redefluss.",
-        "01:48 Holprige Aussprache und Betonung von 'Brunsviger'.",
-        "03:41 Leicht mechanischer Tonfall beim Wort 'instantly'."
-      ]
+  "usage": {
+    "2026-12-13": {
+      "full_voicings": 1,
+      "est_eur": 1.51
     }
   }
 }
