@@ -78,7 +78,8 @@
     "cc62d68b-266c-4dc7-9d61-066433dea123",
     "ee3e89f9-21e4-4e80-84fe-de4228058155",
     "8bb6c9cf-b55f-4ddc-97cf-2dc590ab544d",
-    "e88cd8e5-0f68-43a4-ac1b-11b085fb2f8a"
+    "e88cd8e5-0f68-43a4-ac1b-11b085fb2f8a",
+    "da4e7df4-8e42-4384-aeb9-a28b0405f468"
   ],
   "published": [
     {
@@ -177,6 +178,75 @@
       "title_de": "Jetzt mit Wucherzinsen",
       "summary_de": "Ein freudiges Wiedersehen nach ein paar Wochen Podcast-Pause. Wir müssen natürlich herausfinden, ob Mads Love Actually gesehen hat, wie viele Kilometer er dieses Jahr gefahren ist und wie wenig Jakob gefahren ist. Eine Art Strava Wrapped. Wir finden auch heraus, wie viele Træstammer Mads hätte essen können, um bei der Kalorienbilanz bei null rauszukommen. Vielen Dank an alle, die ihren Spotify Wrapped geteilt haben, in dem wir dabei sind. Wir sprechen darüber, dass das Klamphuggerræs zurück ist, über neue Ausrüstung für Jakob für drinnen und draußen, was wir vom neuen Setup von Q36.5 halten, ein bisschen über Patrick, der Führungsarbeit auslässt, und noch viel mehr in dieser Folge von Lang Distance.",
       "revoiced": 1797155352
+    },
+    {
+      "guid": "da4e7df4-8e42-4384-aeb9-a28b0405f468",
+      "version": 1,
+      "title": "Ned i ægget!!!",
+      "description": "KI-Qualitätscheck: Natürlichkeit 8.2/10, Verständlichkeit 8.7/10. Alle Abschnitte bestanden.\nTranskript: https://github.com/ItchyBoi/podcast-translate/releases/download/ep-a438087382/ep-a438087382-de.txt\nStimmen: Mads = Gemini Algenib, Jakob = Gemini Puck, Intro = Gemini Zubenelgenubi, Marc = Gemini Sadachbia",
+      "pub_ts": 1797451882,
+      "audio_url": "https://github.com/ItchyBoi/podcast-translate/releases/download/ep-a438087382/ep-a438087382-de.mp3",
+      "bytes": 19062325,
+      "seconds": 2382,
+      "image": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/43151710/43151710-1741004891862-e9403bf345136.jpg",
+      "quality": [
+        {
+          "chunk": 1,
+          "natural": 8,
+          "clarity": 8,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 0
+        },
+        {
+          "chunk": 2,
+          "natural": 8,
+          "clarity": 8,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 93
+        },
+        {
+          "chunk": 3,
+          "natural": 8,
+          "clarity": 9,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 188
+        },
+        {
+          "chunk": 4,
+          "natural": 8,
+          "clarity": 8,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 290
+        },
+        {
+          "chunk": 5,
+          "natural": 9,
+          "clarity": 10,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 409
+        },
+        {
+          "chunk": 6,
+          "natural": 8,
+          "clarity": 9,
+          "names_ok": true,
+          "passed": true,
+          "rewrites": 0,
+          "first_segment": 508
+        }
+      ],
+      "title_de": "Ab ins Ei!",
+      "summary_de": "Eine brandfrische Folge, aufgenommen während des heutigen Klamphugger-Rennens auf dem Montmartre Mixer. Mads macht einen auf sportlichen Leiter und teilt unterwegs ordentlich Spitzen gegen Jakob aus. Hört rein: von Mads' Saisonplänen für 2027 über die Frage, wer eigentlich die Ziege von Hvalsø ist, bis hin zu AB INS EI! Eine ziemlich chaotische Angelegenheit, bei der Mads erst mal den Support anrufen muss, damit die Technik überhaupt mitspielt. Bon voyage."
     }
   ],
   "show": {
@@ -189,6 +259,10 @@
     "2026-12-13": {
       "full_voicings": 1,
       "est_eur": 1.51
+    },
+    "2026-12-17": {
+      "full_voicings": 1,
+      "est_eur": 1.59
     }
   }
 }
